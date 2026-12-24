@@ -10,13 +10,11 @@
 const { execFileSync } = require('child_process');
 const fs = require('fs');
 const net = require('net');
-const os = require('os');
 const path = require('path');
 
-const { openRepository } = require('./repository');
+const { openRepository, HOME } = require('./repository');
 const { buildPages } = require('./pages');
 
-const HOME = process.env.REVIEW_HOME || path.join(os.homedir(), '.review-flow');
 const FIRST_PORT = 4030;
 const [command, ...rest] = process.argv.slice(2);
 const sleep = time => new Promise(resolve => { setTimeout(resolve, time); });
@@ -113,7 +111,7 @@ const prepare = async () => {
   console.log([
     `Review folder: ${folder}${known ? '   (this review exists already; its approvals and notes are kept)' : ''}`, `Repository: ${repo}`, `Branch: ${branch}, compared with ${base} (${from.slice(0, 8)}), uncommitted changes included`,
     `${plural(files.length, 'file')}, ${plural(changed.length, 'changed piece')}: ${['new', 'changed', 'moved', 'removed'].map(state => `${count(state)} ${state}`).join(', ')}`,
-    ...(repository.ts ? [] : ['TypeScript was not found, so files are shown whole and nothing is followed. Run the install in the repository, or set REVIEW_TYPESCRIPT.']),
+    ...(repository.ts ? [] : [`No TypeScript that fits was found, so files are shown whole and nothing is followed. To get one for this plugin only, if the person agrees: npm install --prefix "${HOME}" typescript@5.9.3   and then prepare again.`]),
     ...(others.length ? [`${plural(others.length, 'file')} of ${files.length} have no commit by ${me}.`] : []), '',
     ...sections.flatMap(([title, lines, most]) => [title, ...lines.slice(0, most), ...(lines.length > most ? [`… ${lines.length - most} more in ${full}`] : []), '']),
     'COMMANDS', `check:   node ${self} check ${folder}`, `serve:   node ${self} serve ${folder}   (http://localhost:${port})`, `wait:    node ${self} wait ${folder}`,

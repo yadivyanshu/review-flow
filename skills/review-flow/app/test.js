@@ -230,6 +230,18 @@ test('"only" keeps the review to some folders and says what was left out', () =>
   assert.ok(pages.find(({ id }) => id === 'not-shown').list.some(({ file }) => file === 'README.md'));
 });
 
+test('a TypeScript that can not read code, such as version 7, is passed over for one that can', () => {
+  const plain = path.join(root, 'shelf', 'plain');
+  const place = (at, name, files) => Object.entries(files).forEach(([file, text]) => { fs.mkdirSync(path.join(at, 'node_modules', name), { recursive: true }); fs.writeFileSync(path.join(at, 'node_modules', name, file), text); });
+  place(plain, 'typescript', { 'package.json': '{ "name": "typescript", "exports": { "./sync": "./sync.js" } }' });
+  place(root, 'empty', { 'package.json': '{ "main": "index.js" }', 'index.js': 'exports.version = "7";' });
+  place(path.join(root, 'far', 'home'), 'typescript', { 'package.json': '{ "main": "index.js" }', 'index.js': 'Object.assign(exports, { createProgram() {}, createClassifier() {}, from: "home" });' });
+  const found = execFileSync('node', ['-p', `require(${JSON.stringify(path.join(__dirname, 'repository.js'))}).findTypescript(${JSON.stringify(plain)}).from`],
+    { encoding: 'utf8', env: { ...env, REVIEW_HOME: path.join(root, 'far', 'home'), REVIEW_TYPESCRIPT: path.join(root, 'node_modules', 'empty') } });
+
+  assert.equal(found.trim(), 'home');
+});
+
 let folder;
 let setup;
 test('prepare makes the review folder and tells what changed', async () => {

@@ -46,7 +46,7 @@ Read the changed code first. Then:
 - **Order**: the page shows a piece in the first flow that uses it and folds it in later ones. Put the smallest and most basic flow first and the ones that contain others last. Aim for at most 12 functions to review per flow (`check` prints the number); for a bigger one, first make flows of its parts, each starting at an inner function.
 - **start**: ids from `prepare`. An unchanged entry point is a good start. **also**: ids that nothing leads to but that belong here, such as a removed function, a template or a setting. Import lines, tests and settings need no flow: they have pages of their own.
 - **what**: for every changed function, one or two plain sentences on what it is for. In a changed function, say what is different now.
-- **look**: only where the person has something to decide, or where you have a real doubt. Leave it out otherwise.
+- **look**: only where the person has something to decide, or where you have a real doubt. Leave it out otherwise. A flow shows these words for functions only: a doubt about a constant or a type goes with the function that uses it.
 
 Run `check` until it reports no problem, every changed function has its `what`, and what is left in no flow really belongs in none.
 
@@ -113,5 +113,5 @@ When everything is approved, say so with what was changed on the way. Stop the p
 | "The repository is on … now" | The person switched branches. The page goes on by itself when they switch back. |
 | "Another chat is already waiting" | Leave it to that chat, or ask the person to end it there. |
 | "Port … is used by another program" | Run `prepare` again with the same options, then `serve`. Update the entry in `.claude/launch.json` if you use one. |
-| TypeScript was not found | Files are shown whole. Install the repository's packages, or set `REVIEW_TYPESCRIPT` to a `node_modules/typescript` folder. |
+| No TypeScript that fits was found | Files are shown whole. Tell the person, and if they agree run the `npm install` that `prepare` printed, then `prepare` again. It puts TypeScript 5.9.3 in `~/.review-flow`, for this plugin only; the repository stays as it is. Version 7 can't be used for this, so a repository that has it needs this too. |
 | A language other than TypeScript or JavaScript | Each file is one piece. Put the files into flows with `also`. |

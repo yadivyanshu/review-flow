@@ -5,8 +5,11 @@
 const { execFileSync } = require('child_process');
 const crypto = require('crypto');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 
+/** Where the reviews are kept. */
+const HOME = process.env.REVIEW_HOME || path.join(os.homedir(), '.review-flow');
 const CODE = /\.[cm]?[jt]sx?$/;
 const NOT_CODE = /\.d\.[cm]?ts$|\.min\.js$/;
 const TEST = /(^|\/)(tests?|__tests__|__mocks__|specs?|e2e)\/|\.(test|spec|e2e)\.[cm]?[jt]sx?$/;
@@ -18,13 +21,24 @@ const VERBS = ['get', 'post', 'put', 'patch', 'delete', 'all', 'use', 'head', 'o
 
 const hashOf = text => crypto.createHash('sha1').update(text).digest('hex').slice(0, 12);
 
-const findTypescript = repo => {
+/** Folders where TypeScript may be: the repository's own first, then others on this computer. */
+const typescriptPlaces = function* (repo) {
+  const inside = folder => path.join(folder, 'node_modules/typescript');
+  const globally = () => { try { return [path.join(execFileSync('npm', ['root', '-g'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(), 'typescript')]; } catch { return []; } };
   const beside = fs.readdirSync(path.dirname(repo), { withFileTypes: true }).filter(entry => entry.isDirectory()).map(entry => path.join(path.dirname(repo), entry.name));
-  const globally = () => { try { return [path.join(execFileSync('npm', ['root', '-g'], { encoding: 'utf8' }).trim(), 'typescript')]; } catch { return []; } };
-  const known = [process.env.REVIEW_TYPESCRIPT, ...[repo, ...beside].map(folder => path.join(folder, 'node_modules/typescript'))].filter(Boolean);
-  const place = [...known, ...(known.some(folder => fs.existsSync(path.join(folder, 'package.json'))) ? [] : globally())].find(folder => fs.existsSync(path.join(folder, 'package.json')));
-  const ts = place && require(place);
-  return ts?.createProgram ? ts : null;
+  if (process.env.REVIEW_TYPESCRIPT) yield process.env.REVIEW_TYPESCRIPT;
+  yield* [repo, ...beside, HOME].map(inside);
+  yield* globally();
+  yield* ['/usr/local/lib', '/opt/homebrew/lib', '/Applications/Visual Studio Code.app/Contents/Resources/app/extensions', '/usr/share/code/resources/app/extensions'].map(inside);
+};
+/** Version 7 can't be loaded to read code with, so a TypeScript that does not fit is passed over for the next one. */
+const findTypescript = repo => {
+  for (const place of typescriptPlaces(repo)) {
+    if (fs.existsSync(path.join(place, 'package.json'))) {
+      try { const ts = require(place); if (ts.createProgram && ts.createClassifier) return ts; } catch { /* the next one may fit */ }
+    }
+  }
+  return null;
 };
 
 const openRepository = ({ repo, base, branch, only = [] }) => {
@@ -291,4 +305,4 @@ const openRepository = ({ repo, base, branch, only = [] }) => {
   return { repo, ts, git, base, branch, read, isIn, textOf, usesOf, relevantFrom, entryPoints, isChanged, stamp, currentBranch, baseCommit, changedFiles };
 };
 
-module.exports = { openRepository, hashOf, TEST };
+module.exports = { openRepository, findTypescript, hashOf, HOME, TEST };

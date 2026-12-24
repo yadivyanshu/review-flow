@@ -1,7 +1,7 @@
 {
   "name": "review-flow",
   "displayName": "Review Flow",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Review a branch flow by flow on a local page instead of one long diff. Approve, comment or edit there, and Claude applies your notes.",
   "author": { "name": "yadivyanshu" },
   "homepage": "https://github.com/yadivyanshu/review-flow",
