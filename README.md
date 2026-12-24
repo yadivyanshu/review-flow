@@ -28,6 +28,7 @@ claude plugin install review-flow@review-flow
 2. Type `/review-flow` and choose the skill from the list. Its full name is `/review-flow:review-flow`. You can say what matters to you:
    - `/review-flow:review-flow only src/controllers and src/services are mine`
    - `/review-flow:review-flow compare with origin/master`
+   - `/review-flow:review-flow only the last commit`
 3. Open the link Claude gives you and start with the first flow.
 4. For each function, choose **Looks good**, **Comment** or **Edit code**.
 5. Press **Send to Claude** when you have some notes. You do not have to finish everything first.
@@ -43,9 +44,32 @@ claude plugin install review-flow@review-flow
 
 ## What it runs and stores
 
-- A small Node server on your computer that only your computer can reach. It has no dependencies and sends nothing to other servers.
-- Your approvals and notes are kept in `~/.review-flow`, one folder per branch.
-- Claude reads the changed code, as in any Claude Code session.
+Everything happens on your computer. The plugin has no account, no tracking and no dependencies, and its scripts send nothing to other servers. Claude reads the changed code and your notes, as in any Claude Code session.
+
+It runs:
+
+- A small Node server for the review page, which only your computer can reach.
+- `git`, to read what changed. It never commits, stages, pushes or switches your branch.
+- The TypeScript compiler it finds in your repository's `node_modules`, else in a project folder next to your repository, else the globally installed one (it asks `npm` where that is). Set `REVIEW_TYPESCRIPT` to a `node_modules/typescript` folder to choose it yourself.
+- Your project's own type check, tests and linter, after Claude has applied your notes. To see whether a failure is older than your branch, Claude may run them on a copy of an earlier commit in a temporary folder.
+- Sometimes a recorded example: Claude writes a small script that runs some of your project's functions with made-up data, to show what goes in and out. Network connections are blocked in it, unless you name a test environment it may use.
+
+It reads the email in your git settings and the author emails of the branch's commits, only to tell you which files have no commit of yours. They are not saved.
+
+It writes:
+
+- Your approvals and notes, with the code they are about, in `~/.review-flow`, one folder per branch. They stay there until you delete them.
+- An entry in your project's `.claude/launch.json` while the page is open, when the page is shown in the desktop app. Claude takes it out at the end.
+- The changes to your code that you ask for in your notes.
+
+## If something is off
+
+- **Whole files are shown instead of functions**: TypeScript was not found. Install the repository's packages, or set `REVIEW_TYPESCRIPT`.
+- **The page says Claude is not listening**: write `apply my review` in the chat.
+- **The page says the repository is on another branch**: switch back, and it goes on by itself.
+- **The port is used by another program**: ask Claude to prepare the review again. It picks another port and keeps your notes.
+
+Anything else: [open an issue](https://github.com/yadivyanshu/review-flow/issues).
 
 ## Update
 
