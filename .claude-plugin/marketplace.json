@@ -1,0 +1,12 @@
+{
+  "name": "review-flow",
+  "owner": { "name": "yadivyanshu" },
+  "description": "Review a branch flow by flow on a local page.",
+  "plugins": [
+    {
+      "name": "review-flow",
+      "source": "./",
+      "description": "Review a branch flow by flow on a local page instead of one long diff."
+    }
+  ]
+}

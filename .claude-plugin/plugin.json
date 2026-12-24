@@ -1,0 +1,10 @@
+{
+  "name": "review-flow",
+  "version": "1.0.0",
+  "description": "Review a branch flow by flow on a local page instead of one long diff. Approve, comment or edit there, and Claude applies your notes.",
+  "author": { "name": "yadivyanshu" },
+  "homepage": "https://github.com/yadivyanshu/review-flow",
+  "repository": "https://github.com/yadivyanshu/review-flow",
+  "license": "MIT",
+  "keywords": ["code-review", "diff", "typescript", "javascript"]
+}
